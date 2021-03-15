@@ -1,14 +1,9 @@
-- [Collaborative Python challenges](#collaborative-python-challenges)
-  - [Links for the meeting on Saturday, March 13 @ 10AM PST](#links-for-the-meeting-on-saturday-march-13--10am-pst)
-  - [Anatomy of this repo](#anatomy-of-this-repo)
-  - [Challenge sources to be implemented in the future](#challenge-sources-to-be-implemented-in-the-future)
-  - [First-time setup](#first-time-setup)
-    - [Install Python 3.8.8](#install-python-388)
-    - [Install PowerShell 7.1.3](#install-powershell-713)
-    - [Install Git](#install-git)
-    - [Install VSCode and clone this repo](#install-vscode-and-clone-this-repo)
-    - [Install recommended extensions and set up environment](#install-recommended-extensions-and-set-up-environment)
-    - [(Optional) GitHub Privacy: Your personal email is exposed by default](#optional-github-privacy-your-personal-email-is-exposed-by-default)
+- [Install Python 3.8.8](#install-python-388)
+- [Install PowerShell 7.1.3](#install-powershell-713)
+- [Install Git](#install-git)
+- [Install VSCode and clone this repo](#install-vscode-and-clone-this-repo)
+- [Install recommended extensions and set up environment](#install-recommended-extensions-and-set-up-environment)
+- [(Optional) GitHub Privacy: Your personal email is exposed by default](#optional-github-privacy-your-personal-email-is-exposed-by-default)
 
 ### Install Python 3.8.8
 
