@@ -1,0 +1,6 @@
+- [Install Python 3.8.8](#install-python-388)
+- [Install PowerShell 7.1.3](#install-powershell-713)
+- [Install Git](#install-git)
+- [Install VSCode and clone this repo](#install-vscode-and-clone-this-repo)
+- [Install recommended extensions and set up environment](#install-recommended-extensions-and-set-up-environment)
+- [(Optional) GitHub Privacy: Your personal email is exposed by default](#optional-github-privacy-your-personal-email-is-exposed-by-default)
