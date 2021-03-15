@@ -1,11 +1,15 @@
 This repo will allow us to solve Python challenges collaboratively. We will catch up in the occasional remote meeting, usually on Saturdays @ 10AM PST. The next meeting will be on **Saturday, May 01 @ 10AM PST**. Closer to the meeting time, check back here for [links to remote collaboration]. In the meantime, you can start to progress through the [first-time setup] section below if you like. Use the new [Discussions] feature in the banner of [this repo on GitHub] if you have any questions, troubles, or if you just want to share your progress on challenges!
 
-[links to remote collaboration]: #links-for-the-meeting-on-saturday-may-01--10am-pst
+[links to remote collaboration]: #links-for-the-meeting
 [first-time setup]: #first-time-setup
 [Discussions]: https://github.com/blakeNaccarato/python-challenges/discussions
 [this repo on GitHub]: https://github.com/blakeNaccarato/python-challenges
 
-## Links for the meeting on Saturday, May 01 @ 10AM PST
+- [Links for the next meeting](#links-for-the-next-meeting)
+- [Anatomy of this repo](#anatomy-of-this-repo)
+- [Challenge sources to be implemented in the future](#challenge-sources-to-be-implemented-in-the-future)
+
+## Links for the next meeting
 
 *Check back later for links*.
 
