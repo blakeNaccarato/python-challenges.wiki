@@ -8,6 +8,5 @@ In this section, we will structure our learning by reference to [Automate the Bo
 
 Al, the author of ATBS does not use `snake_case` in variable names, but we will. Where Al writes `currentBalance`, we will write `current_balance`.
 
-
 [Automate the Boring Stuff, Chapter 1: Python Basics]: https://automatetheboringstuff.com/2e/chapter1/
 [PEP8]: https://www.python.org/dev/peps/pep-0008/
