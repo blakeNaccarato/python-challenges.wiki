@@ -1,3 +1,5 @@
 # python-challenges
 
-[Home](Home.md)
+- [Home](https://github.com/blakeNaccarato/python-challenges/wiki/`)
+  - [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)
+  - [Projects](https://github.com/blakeNaccarato/python-challenges/wiki/Projects)
