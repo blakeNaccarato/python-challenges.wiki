@@ -1,3 +1,3 @@
 # python-challenges
 
-[[Home.md]]
+[Home](Home.md)
