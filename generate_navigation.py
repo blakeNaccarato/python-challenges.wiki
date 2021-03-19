@@ -30,24 +30,27 @@ def get_address(page: Path) -> int:
 
 
 def get_neighbors(
-    current_page: Path, neighborhood: list[Path]
+    page: Path, neighborhood: list[Path]
 ) -> tuple[Optional[Path], Optional[Path]]:
     """Given a page and its neighborhood, get the page's next door neighbors."""
 
-    if current_page not in neighborhood:
-        raise ValueError(f"{current_page.name} is not in the neighborhood.")
+    if page not in neighborhood:
+        raise ValueError(f"{page.name} is not in the neighborhood.")
 
-    current_page_address = get_address(current_page)
+    page_address = get_address(page)
 
     previous_neighbor = None
     next_neighbor = None
 
-    for page in neighborhood:
-        page_address = get_address(page)
-        if current_page_address - 1 == page_address:
-            previous_neighbor = page
-        elif current_page_address + 1 == page_address:
-            next_neighbor = page
+    for neighbor_page in neighborhood:
+
+        neighbor_address = get_address(neighbor_page)
+
+        if page_address - 1 == neighbor_address:
+            previous_neighbor = neighbor_page
+        elif page_address + 1 == neighbor_address:
+            next_neighbor = neighbor_page
+
     return previous_neighbor, next_neighbor
 
 
@@ -58,7 +61,8 @@ if __name__ == "__main__":
     page = pages[4]
     neighborhood = get_neighborhood(page)
 
-    (page_prev, page_next) = get_neighbors(page, neighborhood)
-    page_up = get_parent(page)
+    (previous_neighbor, next_neighbor) = get_neighbors(page, neighborhood)
+    parent_page = get_parent(page)
 
-    print(*neighborhood, sep="\n")
+    # TODO: Write `_Footer.md` for the given page w/ prev/next/parent
+    # TODO: Table of contents in `_Sidebar.md` using `markdown` library to pull headers
