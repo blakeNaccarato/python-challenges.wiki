@@ -28,18 +28,16 @@ def get_parent(page: Path) -> Path:
     return parent_page
 
 
-def get_pages(directory: Path) -> list[Path]:
-    """Get the pages in a directory."""
-
-    return list(directory.glob(f"*/{PAGE_PATTERN}"))
-
-
 def get_neighborhood(page: Path) -> list[Path]:
     """Get the neighborhood of pages, including this page."""
 
     parent_page = get_parent(page)
     parent_directory = parent_page.parent
-    neighborhood = get_pages(parent_directory)
+    neighborhood = list(parent_directory.glob(f"*/{PAGE_PATTERN}"))
+
+    if page.name == ROOT_PAGE_NAME:
+        neighborhood.append(page)
+
     return neighborhood
 
 
@@ -49,20 +47,24 @@ def get_neighbors(page: Path, neighborhood: list[Path]) -> tuple[Path, Path]:
     if page.name == ROOT_PAGE_NAME:
         prev_neighbor = page  # Make the page its own previous neighbor
         next_neighbor = neighborhood[0]  # Go to the first page
-    elif any(p.is_dir() for p in page.parent.iterdir()):
-        prev_neighbor = page
-        next_neighbor = page
     else:
+        any_subpages = any(p.is_dir() for p in page.parent.iterdir())
         page_position = neighborhood.index(page)
         beginning_of_neighborhood = 0
         end_of_neighborhood = len(neighborhood) - 1
 
+        # Get the previous neighbor
         if page_position == beginning_of_neighborhood:
             prev_neighbor = get_parent(page)
         else:
             prev_neighbor = neighborhood[page_position - 1]
 
-        if page_position == end_of_neighborhood:
+        # Get the next neighbor
+        if any_subpages:
+            first_child_dir = [p for p in page.parent.iterdir() if p.is_dir()][0]
+            first_child_page = list(first_child_dir.glob(PAGE_PATTERN))[0]
+            next_neighbor = first_child_page
+        elif page_position == end_of_neighborhood:
             # Make the next neighbor of the parent also the next neighbor of this page
             parent = get_parent(page)
             parent_neighborhood = get_neighborhood(parent)
