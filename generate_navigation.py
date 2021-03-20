@@ -103,18 +103,21 @@ def generate_navigation(
     """Generate the `_Sidebar.md` file for the page."""
 
     mainhead = "#"
-    subhead = "####"
     page_url = get_page_url(page)
 
     # Generate "Navigation"
     navigation: list[str] = [f"{mainhead} Navigation\n"]
 
     parent_md_link = make_md_link(get_md_name(parent_page), get_page_url(parent_page))
-    prev_md_link = make_md_link(get_md_name(prev_neighbor), get_page_url(prev_neighbor))
-    next_md_link = make_md_link(get_md_name(next_neighbor), get_page_url(next_neighbor))
-
     navigation.append(f"Up: {parent_md_link}  \n")
-    navigation.append(f"Prev: {prev_md_link}  \n")
+
+    if parent_page == prev_neighbor:
+        prev_md_link = make_md_link(
+            get_md_name(prev_neighbor), get_page_url(prev_neighbor)
+        )
+        navigation.append(f"Prev: {prev_md_link}  \n")
+
+    next_md_link = make_md_link(get_md_name(next_neighbor), get_page_url(next_neighbor))
     navigation.append(f"Next: {next_md_link}  \n")
 
     # Generate "Contents"
