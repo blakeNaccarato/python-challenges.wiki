@@ -1,4 +1,4 @@
-## Navigation
+# Navigation
 
 ### [Install Python 3.8.8](https://github.com/blakeNaccarato/python-challenges/wiki/First-time-setup#install-python-388)  
 ### [Install PowerShell 7.1.3](https://github.com/blakeNaccarato/python-challenges/wiki/First-time-setup#install-powershell-713)  
