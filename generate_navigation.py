@@ -145,7 +145,7 @@ def generate_navigation(
     # Write the footer
     footer = page.parent / FOOTER_FILENAME
     with open(footer, "w") as file:
-        file.writelines([line.replace("\n", "\t") for line in navigation])
+        file.writelines([line.replace("\n", "\t") for line in navigation[1:]])
 
 
 if __name__ == "__main__":
