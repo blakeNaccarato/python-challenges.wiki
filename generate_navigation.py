@@ -1,10 +1,10 @@
 """Generate navigation links in `_Sidebar.md` and `_Footer.md` for each page."""
 
+import re
 from pathlib import Path
 from typing import Optional
 
 from markdown import Markdown
-import html2markdown
 
 ROOT_DIRNAME = "wiki"
 PAGE_PATTERN = "[!_]*.md"
@@ -71,12 +71,18 @@ if __name__ == "__main__":
     # Write `_Footer.md` for the given page w/ prev/next/parent
 
     # Table of contents in `_Sidebar.md` using `markdown` library to pull headers
-    PATH = r"wiki\01. Tour of VSCode\01. First time setup\First-time-setup.md"
-    with open(PATH) as file:
+    INPUT_FILEPATH = r"wiki\01. Tour of VSCode\01. First time setup\First-time-setup.md"
+    OUTPUT_FILEPATH = r"wiki\01. Tour of VSCode\01. First time setup\_Sidebar.md"
+    LINK = "https://github.com/blakeNaccarato/python-challenges/wiki/First-time-setup"
+    PATTERN = re.compile(r'(?P<header><a href=")#')
+    SUBSTITUTION = fr"\g<header>{LINK}#"
+
+    with open(INPUT_FILEPATH) as file:
         content = file.read()
 
     md = Markdown(extensions=["toc"])
     md.convert(content)
 
-    with open("test.md", "w") as file:
-        file.write(md.toc)
+    with open(OUTPUT_FILEPATH, "w") as file:
+        # file.write(md.toc)
+        file.write(PATTERN.sub(SUBSTITUTION, md.toc))
