@@ -3,6 +3,10 @@
 from pathlib import Path
 from typing import Optional
 
+from markdown import Markdown
+import html2markdown
+
+ROOT_DIRNAME = "wiki"
 PAGE_PATTERN = "[!_]*.md"
 
 
@@ -55,8 +59,8 @@ def get_neighbors(
 
 
 if __name__ == "__main__":
-    root = Path()
-    pages = list(root.glob("**/[!_]*.md"))
+    root = Path(ROOT_DIRNAME)
+    pages = list(root.glob(f"**/{PAGE_PATTERN}"))
 
     page = pages[4]
     neighborhood = get_neighborhood(page)
@@ -64,5 +68,15 @@ if __name__ == "__main__":
     (previous_neighbor, next_neighbor) = get_neighbors(page, neighborhood)
     parent_page = get_parent(page)
 
-    # TODO: Write `_Footer.md` for the given page w/ prev/next/parent
-    # TODO: Table of contents in `_Sidebar.md` using `markdown` library to pull headers
+    # Write `_Footer.md` for the given page w/ prev/next/parent
+
+    # Table of contents in `_Sidebar.md` using `markdown` library to pull headers
+    PATH = r"wiki\01. Tour of VSCode\01. First time setup\First-time-setup.md"
+    with open(PATH) as file:
+        content = file.read()
+
+    md = Markdown(extensions=["toc"])
+    md.convert(content)
+
+    with open("test.md", "w") as file:
+        file.write(md.toc)
