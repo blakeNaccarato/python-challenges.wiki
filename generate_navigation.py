@@ -113,9 +113,9 @@ def generate_navigation(
     prev_md_link = make_md_link(get_md_name(prev_neighbor), get_page_url(prev_neighbor))
     next_md_link = make_md_link(get_md_name(next_neighbor), get_page_url(next_neighbor))
 
-    navigation.append(f"{subhead} Up: {parent_md_link}\n")
-    navigation.append(f"{subhead} Prev: {prev_md_link}\n")
-    navigation.append(f"{subhead} Next: {next_md_link}\n")
+    navigation.append(f"{subhead} ^ {parent_md_link}\n")
+    navigation.append(f"{subhead} < {prev_md_link}\n")
+    navigation.append(f"{subhead} > {next_md_link}\n")
 
     # Generate "Contents"
     contents: list[str] = [f"{mainhead} Contents\n"]

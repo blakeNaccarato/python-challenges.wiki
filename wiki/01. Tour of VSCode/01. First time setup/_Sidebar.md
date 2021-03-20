@@ -1,7 +1,7 @@
 # Navigation
-#### Up: [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)
-#### Prev: [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)
-#### Next: [Getting started](https://github.com/blakeNaccarato/python-challenges/wiki/Getting-started)
+#### ^ [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)
+#### < [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)
+#### > [Getting started](https://github.com/blakeNaccarato/python-challenges/wiki/Getting-started)
 # Contents
 #### [Install Python 3.8.8](https://github.com/blakeNaccarato/python-challenges/wiki/First-time-setup#install-python-388)
 #### [Install PowerShell 7.1.3](https://github.com/blakeNaccarato/python-challenges/wiki/First-time-setup#install-powershell-713)
