@@ -115,7 +115,7 @@ def generate_navigation(
 
     navigation.append(f"{subhead} ^ {parent_md_link}")
     navigation.append(f" < {prev_md_link}")
-    navigation.append(f" > {next_md_link}")
+    navigation.append(f" > {next_md_link}\n")
 
     # Generate "Contents"
     contents: list[str] = [f"{mainhead} Contents\n"]
