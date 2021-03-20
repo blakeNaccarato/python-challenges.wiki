@@ -103,28 +103,29 @@ def generate_navigation(
     """Generate the `_Sidebar.md` file for the page."""
 
     mainhead = "#"
+    line_ending = "  \n"
     page_url = get_page_url(page)
 
     # Generate "Navigation"
-    navigation: list[str] = [f"{mainhead} Navigation\n"]
+    navigation: list[str] = [f"{mainhead} Navigation{line_ending}"]
 
     if page.name != ROOT_PAGE_NAME:
         parent_md_link = make_md_link(
             get_md_name(parent_page), get_page_url(parent_page)
         )
-        navigation.append(f"Up: {parent_md_link}  \n")
+        navigation.append(f"Up: {parent_md_link}{line_ending}")
 
     if parent_page != prev_neighbor:
         prev_md_link = make_md_link(
             get_md_name(prev_neighbor), get_page_url(prev_neighbor)
         )
-        navigation.append(f"Prev: {prev_md_link}  \n")
+        navigation.append(f"Prev: {prev_md_link}{line_ending}")
 
     next_md_link = make_md_link(get_md_name(next_neighbor), get_page_url(next_neighbor))
-    navigation.append(f"Next: {next_md_link}  \n")
+    navigation.append(f"Next: {next_md_link}{line_ending}")
 
     # Generate "Contents"
-    contents: list[str] = [f"{mainhead} Contents\n"]
+    contents: list[str] = [f"{mainhead} Contents{line_ending}"]
 
     with open(page) as file:
         content = file.read()
@@ -135,7 +136,7 @@ def generate_navigation(
         token_id = token["id"]
         name = token["name"]
         link = make_md_link(name, f"{page_url}#{token_id}")
-        contents.append(f"{link}  \n")
+        contents.append(f"{link}{line_ending}")
 
     # Write the sidebar
     sidebar = page.parent / SIDEBAR_FILENAME
@@ -154,6 +155,6 @@ if __name__ == "__main__":
 
     for page in pages:
         neighborhood = get_neighborhood(page)
-        (prev_neighbor, next_neighbor) = get_neighbors(page, neighborhood)
         parent_page = get_parent(page)
+        (prev_neighbor, next_neighbor) = get_neighbors(page, neighborhood)
         generate_navigation(page, parent_page, prev_neighbor, next_neighbor)
