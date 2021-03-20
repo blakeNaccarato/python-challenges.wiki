@@ -35,9 +35,11 @@ def main():
 def generate_navigation(page: Path):
     """Generate the `_Sidebar.md` file for the page."""
 
+    page_url = get_page_url(page)
+
+    # Markdown tokens
     mainhead = "# "
     line_ending = "  \n"
-    page_url = get_page_url(page)
 
     # Get relevant family members
     parent = get_parent(page)
