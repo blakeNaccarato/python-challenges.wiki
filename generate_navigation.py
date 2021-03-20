@@ -49,6 +49,9 @@ def get_neighbors(page: Path, neighborhood: list[Path]) -> tuple[Path, Path]:
     if page.name == ROOT_PAGE_NAME:
         prev_neighbor = page  # Make the page its own previous neighbor
         next_neighbor = neighborhood[0]  # Go to the first page
+    elif any(p.is_dir() for p in page.parent.iterdir()):
+        prev_neighbor = page
+        next_neighbor = page
     else:
         page_position = neighborhood.index(page)
         beginning_of_neighborhood = 0

@@ -1,4 +1,4 @@
 # Navigation
 #### Up: [Home](https://github.com/blakeNaccarato/python-challenges/wiki/Home)
-#### Prev: [Home](https://github.com/blakeNaccarato/python-challenges/wiki/Home)
-#### Next: [Projects](https://github.com/blakeNaccarato/python-challenges/wiki/Projects)
+#### Prev: [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)
+#### Next: [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)
