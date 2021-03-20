@@ -114,12 +114,19 @@ def get_descendants(page: Path) -> list[Path]:
     return list(page.glob(f"**/{PAGE_PATTERN}"))
 
 
+def get_children(page: Path) -> list[Path]:
+    """Get the children of a page."""
+
+    parent_directory = page.parent
+    return list(parent_directory.glob(f"*/{PAGE_PATTERN}"))
+
+
 def get_all_siblings(page: Path) -> list[Path]:
     """Get the siblings of a page, including itself."""
 
     parent = get_parent(page)
-    parent_directory = parent.parent
-    siblings = list(parent_directory.glob(f"*/{PAGE_PATTERN}"))
+    children_of_parent = get_children(parent)
+    siblings = children_of_parent
 
     if page.name == ROOT_PAGE_NAME:
         # Make the Home page a sibling of its children
