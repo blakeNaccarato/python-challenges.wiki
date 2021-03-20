@@ -75,7 +75,7 @@ if __name__ == "__main__":
 
     # Write `_Footer.md` for the given page w/ prev/next/parent
 
-    page_url = f"WIKI_ROOT/{page.name}"
+    page_url = f"{ROOT_URL}/{page.stem}"
     header_substitution = fr"\g<header>{page_url}#"
 
     with open(page) as file:
