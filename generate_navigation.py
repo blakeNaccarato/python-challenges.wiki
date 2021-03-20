@@ -1,26 +1,37 @@
 """Generate navigation links in `_Sidebar.md` and `_Footer.md` for each page."""
 
-import re
 from pathlib import Path
-from typing import Optional
 
 from markdown import Markdown
 
 ROOT_DIRNAME = "wiki"
+ROOT_PAGE_NAME = "Home.md"
 PAGE_PATTERN = "[!_]*.md"
 
 ROOT_URL = "https://github.com/blakeNaccarato/python-challenges/wiki"
-SIDEBAR_FILENAME = "_Sidebar.md"
 
-header_pattern = re.compile(r'(?P<header><a href=")#')
+SIDEBAR_FILENAME = "_Sidebar.md"
+FOOTER_FILENAME = "_Footer.md"
 
 
 def get_parent(page: Path) -> Path:
     """Get the parent page."""
 
-    parent_directory = page.parents[1]  # 2nd parent because each page is in its own dir
-    parent_page = list(parent_directory.glob(PAGE_PATTERN))[0]
+    if page.name == ROOT_PAGE_NAME:
+        parent_page = page  # Make the page its own parent
+    else:
+        page_directory = page.parent
+        parent_directory = page_directory.parent
+        # Make the page in the parent directory its parent
+        parent_page = list(parent_directory.glob(PAGE_PATTERN))[0]
+
     return parent_page
+
+
+def get_pages(directory: Path) -> list[Path]:
+    """Get the pages in a directory."""
+
+    return list(directory.glob(f"*/{PAGE_PATTERN}"))
 
 
 def get_neighborhood(page: Path) -> list[Path]:
@@ -28,70 +39,109 @@ def get_neighborhood(page: Path) -> list[Path]:
 
     parent_page = get_parent(page)
     parent_directory = parent_page.parent
-    neighborhood = list(parent_directory.glob(f"*/{PAGE_PATTERN}"))
+    neighborhood = get_pages(parent_directory)
     return neighborhood
 
 
-def get_address(page: Path) -> int:
-    """Get a page address."""
-
-    return int(page.parent.name.split(".")[0])
-
-
-def get_neighbors(
-    page: Path, neighborhood: list[Path]
-) -> tuple[Optional[Path], Optional[Path]]:
+def get_neighbors(page: Path, neighborhood: list[Path]) -> tuple[Path, Path]:
     """Given a page and its neighborhood, get the page's next door neighbors."""
 
-    if page not in neighborhood:
-        raise ValueError(f"{page.name} is not in the neighborhood.")
+    if page.name == ROOT_PAGE_NAME:
+        prev_neighbor = page  # Make the page its own previous neighbor
+        next_neighbor = neighborhood[0]  # Go to the first page
+    else:
+        page_position = neighborhood.index(page)
+        beginning_of_neighborhood = 0
+        end_of_neighborhood = len(neighborhood) - 1
 
-    page_address = get_address(page)
+        if page_position == beginning_of_neighborhood:
+            prev_neighbor = get_parent(page)
+        else:
+            prev_neighbor = neighborhood[page_position - 1]
 
-    previous_neighbor = None
-    next_neighbor = None
+        if page_position == end_of_neighborhood:
+            # Make the next neighbor of the parent also the next neighbor of this page
+            parent = get_parent(page)
+            parent_neighborhood = get_neighborhood(parent)
+            (_, next_neighbor_of_parent) = get_neighbors(parent, parent_neighborhood)
+            next_neighbor = next_neighbor_of_parent
+        else:
+            next_neighbor = neighborhood[page_position + 1]
 
-    for neighbor_page in neighborhood:
+    return prev_neighbor, next_neighbor
 
-        neighbor_address = get_address(neighbor_page)
 
-        if page_address - 1 == neighbor_address:
-            previous_neighbor = neighbor_page
-        elif page_address + 1 == neighbor_address:
-            next_neighbor = neighbor_page
+def get_md_name(page: Path) -> str:
+    """Get the human-readable name for a page, as in Markdown."""
 
-    return previous_neighbor, next_neighbor
+    return page.stem.replace("-", " ")
+
+
+def get_page_url(page: Path) -> str:
+    """Get the URL for a page."""
+
+    return f"{ROOT_URL}/{page.stem}"
+
+
+def make_md_link(text: str, link: str) -> str:
+    """Make a link in Markdown format."""
+
+    return f"[{text}]({link})"
+
+
+def generate_navigation(
+    page: Path,
+    parent_page: Path,
+    prev_neighbor: Path,
+    next_neighbor: Path,
+):
+    """Generate the `_Sidebar.md` file for the page."""
+
+    mainhead = "#"
+    subhead = "####"
+    page_url = get_page_url(page)
+
+    # Generate "Navigation"
+    navigation: list[str] = [f"{mainhead} Navigation\n"]
+
+    parent_md_link = make_md_link(get_md_name(parent_page), get_page_url(parent_page))
+    prev_md_link = make_md_link(get_md_name(prev_neighbor), get_page_url(prev_neighbor))
+    next_md_link = make_md_link(get_md_name(next_neighbor), get_page_url(next_neighbor))
+
+    navigation.append(f"{subhead} Up: {parent_md_link}\n")
+    navigation.append(f"{subhead} Prev: {prev_md_link}\n")
+    navigation.append(f"{subhead} Next: {next_md_link}\n")
+
+    # Generate "Contents"
+    contents: list[str] = [f"{mainhead} Contents\n"]
+
+    with open(page) as file:
+        content = file.read()
+        md = Markdown(extensions=["toc"])
+        md.convert(content)
+
+    for token in md.toc_tokens:
+        token_id = token["id"]
+        name = token["name"]
+        contents.append(f"{subhead} [{name}]({page_url}#{token_id})\n")
+
+    # Write the sidebar
+    sidebar = page.parent / SIDEBAR_FILENAME
+    with open(sidebar, "w") as file:
+        file.writelines(navigation + contents)
+
+    # Write the footer
+    footer = page.parent / FOOTER_FILENAME
+    with open(footer, "w") as file:
+        file.writelines(navigation)
 
 
 if __name__ == "__main__":
     root = Path(ROOT_DIRNAME)
     pages = list(root.glob(f"**/{PAGE_PATTERN}"))
 
-    page = pages[2]
-    neighborhood = get_neighborhood(page)
-
-    (previous_neighbor, next_neighbor) = get_neighbors(page, neighborhood)
-    parent_page = get_parent(page)
-
-    # Write `_Footer.md` for the given page w/ prev/next/parent
-
-    page_url = f"{ROOT_URL}/{page.stem}"
-    header_substitution = fr"\g<header>{page_url}#"
-
-    with open(page) as file:
-        content = file.read()
-
-    md = Markdown(extensions=["toc"])
-    md.convert(content)
-
-    lines: list[str] = ["# Navigation"]
-    for token in md.toc_tokens:
-        token_id = token["id"]
-        name = token["name"]
-        lines.append(f"\n\n## [{name}]({page_url}#{token_id})")
-    lines.append("\n")
-
-    sidebar = page.parent / SIDEBAR_FILENAME
-
-    with open(sidebar, "w") as file:
-        file.writelines(lines)
+    for page in pages:
+        neighborhood = get_neighborhood(page)
+        (prev_neighbor, next_neighbor) = get_neighbors(page, neighborhood)
+        parent_page = get_parent(page)
+        generate_navigation(page, parent_page, prev_neighbor, next_neighbor)
