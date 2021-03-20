@@ -9,6 +9,11 @@ from markdown import Markdown
 ROOT_DIRNAME = "wiki"
 PAGE_PATTERN = "[!_]*.md"
 
+ROOT_URL = "https://github.com/blakeNaccarato/python-challenges/wiki"
+SIDEBAR_FILENAME = "_Sidebar.md"
+
+header_pattern = re.compile(r'(?P<header><a href=")#')
+
 
 def get_parent(page: Path) -> Path:
     """Get the parent page."""
@@ -62,7 +67,7 @@ if __name__ == "__main__":
     root = Path(ROOT_DIRNAME)
     pages = list(root.glob(f"**/{PAGE_PATTERN}"))
 
-    page = pages[4]
+    page = pages[2]
     neighborhood = get_neighborhood(page)
 
     (previous_neighbor, next_neighbor) = get_neighbors(page, neighborhood)
@@ -70,19 +75,19 @@ if __name__ == "__main__":
 
     # Write `_Footer.md` for the given page w/ prev/next/parent
 
-    # Table of contents in `_Sidebar.md` using `markdown` library to pull headers
-    INPUT_FILEPATH = r"wiki\01. Tour of VSCode\01. First time setup\First-time-setup.md"
-    OUTPUT_FILEPATH = r"wiki\01. Tour of VSCode\01. First time setup\_Sidebar.md"
-    LINK = "https://github.com/blakeNaccarato/python-challenges/wiki/First-time-setup"
-    PATTERN = re.compile(r'(?P<header><a href=")#')
-    SUBSTITUTION = fr"\g<header>{LINK}#"
+    page_url = f"WIKI_ROOT/{page.name}"
+    header_substitution = fr"\g<header>{page_url}#"
 
-    with open(INPUT_FILEPATH) as file:
+    with open(page) as file:
         content = file.read()
 
     md = Markdown(extensions=["toc"])
     md.convert(content)
 
-    with open(OUTPUT_FILEPATH, "w") as file:
-        # file.write(md.toc)
-        file.write(PATTERN.sub(SUBSTITUTION, md.toc))
+    sidebar = page.parent / SIDEBAR_FILENAME
+
+    # if not sidebar.exists():
+    #     sidebar.touch()
+
+    with open(sidebar, "w") as file:
+        file.write(header_pattern.sub(header_substitution, md.toc))
