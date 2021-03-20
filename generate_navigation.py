@@ -174,6 +174,10 @@ def get_nearest_siblings(page: Path, siblings: list[Path]) -> tuple[Path, Path]:
     return prev_sibling, next_sibling
 
 
+# * -------------------------------------------------------------------------------- * #
+# * MARKDOWN HELPER FUNCTIONS
+
+
 def get_md_name(page: Path) -> str:
     """Get the human-readable name for a page, as in Markdown."""
 
