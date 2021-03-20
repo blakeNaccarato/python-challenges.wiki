@@ -14,66 +14,91 @@ SIDEBAR_FILENAME = "_Sidebar.md"
 FOOTER_FILENAME = "_Footer.md"
 
 
+def main():
+    """Runs only if this file is run directly, rather than imported."""
+    root = Path(ROOT_DIRNAME)
+    pages = list(root.glob(f"**/{PAGE_PATTERN}"))
+
+    for page in pages:
+        siblings = get_all_siblings(page)
+        parent = get_parent(page)
+        (prev_sibling, next_sibling) = get_nearest_siblings(page, siblings)
+        generate_navigation(page, parent, prev_sibling, next_sibling)
+
+
 def get_parent(page: Path) -> Path:
-    """Get the parent page."""
+    """Get the parent of a page."""
 
     if page.name == ROOT_PAGE_NAME:
-        parent_page = page  # Make the page its own parent
+        # Make the Home page its own parent
+        parent = page
+
     else:
+        # Make the page in the parent directory its parent
         page_directory = page.parent
         parent_directory = page_directory.parent
-        # Make the page in the parent directory its parent
-        parent_page = list(parent_directory.glob(PAGE_PATTERN))[0]
+        parent = list(parent_directory.glob(PAGE_PATTERN))[0]
 
-    return parent_page
-
-
-def get_neighborhood(page: Path) -> list[Path]:
-    """Get the neighborhood of pages, including this page."""
-
-    parent_page = get_parent(page)
-    parent_directory = parent_page.parent
-    neighborhood = list(parent_directory.glob(f"*/{PAGE_PATTERN}"))
-
-    if page.name == ROOT_PAGE_NAME:
-        neighborhood.append(page)
-
-    return neighborhood
+    return parent
 
 
-def get_neighbors(page: Path, neighborhood: list[Path]) -> tuple[Path, Path]:
-    """Given a page and its neighborhood, get the page's next door neighbors."""
+def get_children(page: Path) -> Path:
+    """Get the children of a page"""
+
+    pass
+
+
+def get_all_siblings(page: Path) -> list[Path]:
+    """Get the siblings of a page, including itself."""
+
+    parent = get_parent(page)
+    parent_directory = parent.parent
+    siblings = list(parent_directory.glob(f"*/{PAGE_PATTERN}"))
 
     if page.name == ROOT_PAGE_NAME:
-        prev_neighbor = page  # Make the page its own previous neighbor
-        next_neighbor = neighborhood[0]  # Go to the first page
+        # Make the Home page a sibling of its children
+        siblings.append(page)
+
+    return siblings
+
+
+def get_nearest_siblings(page: Path, siblings: list[Path]) -> tuple[Path, Path]:
+    """Get a page's nearest siblings."""
+
+    if page.name == ROOT_PAGE_NAME:
+        prev_sibling = page  # The Home page is its own previous sibling
+        next_sibling = siblings[0]  # The next page is its next sibling
     else:
         any_subpages = any(p.is_dir() for p in page.parent.iterdir())
-        page_position = neighborhood.index(page)
-        beginning_of_neighborhood = 0
-        end_of_neighborhood = len(neighborhood) - 1
+        page_position = siblings.index(page)
 
-        # Get the previous neighbor
-        if page_position == beginning_of_neighborhood:
-            prev_neighbor = get_parent(page)
+        is_first_child = page_position == 0
+        is_last_child = page_position == len(siblings) - 1
+
+        # Get the previous sibling
+        if is_first_child:
+            prev_sibling = get_parent(page)
         else:
-            prev_neighbor = neighborhood[page_position - 1]
+            prev_sibling = siblings[page_position - 1]
 
-        # Get the next neighbor
+        # Get the next sibling
+
         if any_subpages:
+            # Make a page with children have its first child as a sibling
             first_child_dir = [p for p in page.parent.iterdir() if p.is_dir()][0]
-            first_child_page = list(first_child_dir.glob(PAGE_PATTERN))[0]
-            next_neighbor = first_child_page
-        elif page_position == end_of_neighborhood:
-            # Make the next neighbor of the parent also the next neighbor of this page
-            parent = get_parent(page)
-            parent_neighborhood = get_neighborhood(parent)
-            (_, next_neighbor_of_parent) = get_neighbors(parent, parent_neighborhood)
-            next_neighbor = next_neighbor_of_parent
-        else:
-            next_neighbor = neighborhood[page_position + 1]
+            first_child = list(first_child_dir.glob(PAGE_PATTERN))[0]
+            next_sibling = first_child
 
-    return prev_neighbor, next_neighbor
+        elif is_last_child:
+            # Make the next sibling of the parent also the next sibling of this page
+            parent = get_parent(page)
+            parent_siblings = get_all_siblings(parent)
+            (_, next_sibling_of_parent) = get_nearest_siblings(parent, parent_siblings)
+            next_sibling = next_sibling_of_parent
+        else:
+            next_sibling = siblings[page_position + 1]
+
+    return prev_sibling, next_sibling
 
 
 def get_md_name(page: Path) -> str:
@@ -96,9 +121,9 @@ def make_md_link(text: str, link: str) -> str:
 
 def generate_navigation(
     page: Path,
-    parent_page: Path,
-    prev_neighbor: Path,
-    next_neighbor: Path,
+    parent: Path,
+    prev_sibling: Path,
+    next_sibling: Path,
 ):
     """Generate the `_Sidebar.md` file for the page."""
 
@@ -110,18 +135,16 @@ def generate_navigation(
     navigation: list[str] = [f"{mainhead}Navigation{line_ending}"]
 
     if page.name != ROOT_PAGE_NAME:
-        parent_md_link = make_md_link(
-            get_md_name(parent_page), get_page_url(parent_page)
-        )
+        parent_md_link = make_md_link(get_md_name(parent), get_page_url(parent))
         navigation.append(f"Up: {parent_md_link}{line_ending}")
 
-    if parent_page != prev_neighbor:
+    if parent != prev_sibling:
         prev_md_link = make_md_link(
-            get_md_name(prev_neighbor), get_page_url(prev_neighbor)
+            get_md_name(prev_sibling), get_page_url(prev_sibling)
         )
         navigation.append(f"Prev: {prev_md_link}{line_ending}")
 
-    next_md_link = make_md_link(get_md_name(next_neighbor), get_page_url(next_neighbor))
+    next_md_link = make_md_link(get_md_name(next_sibling), get_page_url(next_sibling))
     navigation.append(f"Next: {next_md_link}{line_ending}")
 
     # Generate "Contents"
@@ -150,11 +173,4 @@ def generate_navigation(
 
 
 if __name__ == "__main__":
-    root = Path(ROOT_DIRNAME)
-    pages = list(root.glob(f"**/{PAGE_PATTERN}"))
-
-    for page in pages:
-        neighborhood = get_neighborhood(page)
-        parent_page = get_parent(page)
-        (prev_neighbor, next_neighbor) = get_neighbors(page, neighborhood)
-        generate_navigation(page, parent_page, prev_neighbor, next_neighbor)
+    main()
