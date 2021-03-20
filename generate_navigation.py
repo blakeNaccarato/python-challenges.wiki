@@ -88,6 +88,28 @@ def generate_navigation(page: Path):
 
 
 # * -------------------------------------------------------------------------------- * #
+# * MARKDOWN HELPER FUNCTIONS
+
+
+def get_md_name(page: Path) -> str:
+    """Get the human-readable name for a page, as in Markdown."""
+
+    return page.stem.replace("-", " ")
+
+
+def get_page_url(page: Path) -> str:
+    """Get the URL for a page."""
+
+    return f"{WIKI_ROOT}/{page.stem}"
+
+
+def make_md_link(text: str, link: str) -> str:
+    """Make a link in Markdown format."""
+
+    return f"[{text}]({link})"
+
+
+# * -------------------------------------------------------------------------------- * #
 # * FAMILY FUNCTIONS
 
 
@@ -172,28 +194,6 @@ def get_nearest_siblings(page: Path, siblings: list[Path]) -> tuple[Path, Path]:
             next_sibling = siblings[page_position + 1]
 
     return prev_sibling, next_sibling
-
-
-# * -------------------------------------------------------------------------------- * #
-# * MARKDOWN HELPER FUNCTIONS
-
-
-def get_md_name(page: Path) -> str:
-    """Get the human-readable name for a page, as in Markdown."""
-
-    return page.stem.replace("-", " ")
-
-
-def get_page_url(page: Path) -> str:
-    """Get the URL for a page."""
-
-    return f"{WIKI_ROOT}/{page.stem}"
-
-
-def make_md_link(text: str, link: str) -> str:
-    """Make a link in Markdown format."""
-
-    return f"[{text}]({link})"
 
 
 # * -------------------------------------------------------------------------------- * #
