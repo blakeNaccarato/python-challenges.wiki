@@ -20,31 +20,29 @@ FOOTER_FILENAME = "_Footer.md"
 
 def main():
     """Runs only if this file is run directly, rather than imported."""
+
     root = Path(ROOT_DIRNAME)
     descendants = get_descendants(root)
 
     for page in descendants:
-        siblings = get_all_siblings(page)
-        parent = get_parent(page)
-        (prev_sibling, next_sibling) = get_nearest_siblings(page, siblings)
-        generate_navigation(page, parent, prev_sibling, next_sibling)
+        generate_navigation(page)
 
 
 # * -------------------------------------------------------------------------------- * #
 # * MARKDOWN PAGE GENERATION
 
 
-def generate_navigation(
-    page: Path,
-    parent: Path,
-    prev_sibling: Path,
-    next_sibling: Path,
-):
+def generate_navigation(page: Path):
     """Generate the `_Sidebar.md` file for the page."""
 
     mainhead = "# "
     line_ending = "  \n"
     page_url = get_page_url(page)
+
+    # Get relevant family members
+    parent = get_parent(page)
+    siblings = get_all_siblings(page)
+    (prev_sibling, next_sibling) = get_nearest_siblings(page, siblings)
 
     # Generate "Navigation"
     navigation: list[str] = [f"{mainhead}Navigation{line_ending}"]
