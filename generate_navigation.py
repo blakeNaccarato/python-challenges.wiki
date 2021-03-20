@@ -8,7 +8,7 @@ ROOT_DIRNAME = "wiki"
 ROOT_PAGE_NAME = "Home.md"
 PAGE_PATTERN = "[!_]*.md"
 
-ROOT_URL = "https://github.com/blakeNaccarato/python-challenges/wiki"
+WIKI_ROOT = "https://github.com/blakeNaccarato/python-challenges/wiki"
 
 SIDEBAR_FILENAME = "_Sidebar.md"
 FOOTER_FILENAME = "_Footer.md"
@@ -187,7 +187,7 @@ def get_md_name(page: Path) -> str:
 def get_page_url(page: Path) -> str:
     """Get the URL for a page."""
 
-    return f"{ROOT_URL}/{page.stem}"
+    return f"{WIKI_ROOT}/{page.stem}"
 
 
 def make_md_link(text: str, link: str) -> str:
