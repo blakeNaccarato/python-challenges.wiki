@@ -14,16 +14,81 @@ SIDEBAR_FILENAME = "_Sidebar.md"
 FOOTER_FILENAME = "_Footer.md"
 
 
+# * -------------------------------------------------------------------------------- * #
+# * MAIN
+
+
 def main():
     """Runs only if this file is run directly, rather than imported."""
     root = Path(ROOT_DIRNAME)
-    pages = list(root.glob(f"**/{PAGE_PATTERN}"))
+    descendants = get_descendants(root)
 
-    for page in pages:
+    for page in descendants:
         siblings = get_all_siblings(page)
         parent = get_parent(page)
         (prev_sibling, next_sibling) = get_nearest_siblings(page, siblings)
         generate_navigation(page, parent, prev_sibling, next_sibling)
+
+
+# * -------------------------------------------------------------------------------- * #
+# * MARKDOWN PAGE GENERATION
+
+
+def generate_navigation(
+    page: Path,
+    parent: Path,
+    prev_sibling: Path,
+    next_sibling: Path,
+):
+    """Generate the `_Sidebar.md` file for the page."""
+
+    mainhead = "# "
+    line_ending = "  \n"
+    page_url = get_page_url(page)
+
+    # Generate "Navigation"
+    navigation: list[str] = [f"{mainhead}Navigation{line_ending}"]
+
+    if page.name != ROOT_PAGE_NAME:
+        parent_md_link = make_md_link(get_md_name(parent), get_page_url(parent))
+        navigation.append(f"Up: {parent_md_link}{line_ending}")
+
+    if parent != prev_sibling:
+        prev_md_link = make_md_link(
+            get_md_name(prev_sibling), get_page_url(prev_sibling)
+        )
+        navigation.append(f"Prev: {prev_md_link}{line_ending}")
+
+    next_md_link = make_md_link(get_md_name(next_sibling), get_page_url(next_sibling))
+    navigation.append(f"Next: {next_md_link}{line_ending}")
+
+    # Generate "Contents"
+    contents: list[str] = [f"{mainhead}Contents{line_ending}"]
+
+    with open(page) as file:
+        content = file.read()
+        md = Markdown(extensions=["toc"])
+        md.convert(content)
+
+    for token in md.toc_tokens:  # type: ignore  # pylint: disable=no-member
+        token_id = token["id"]
+        name = token["name"]
+        link = make_md_link(name, f"{page_url}#{token_id}")
+        contents.append(f"{link}{line_ending}")
+
+    # Write the sidebar
+    sidebar = page.parent / SIDEBAR_FILENAME
+    with open(sidebar, "w") as file:
+        file.writelines(navigation + contents)
+
+    # Write the footer
+    footer = page.parent / FOOTER_FILENAME
+    with open(footer, "w") as file:
+        file.writelines([line.replace("\n", "&nbsp;" * 6) for line in navigation[1:]])
+
+
+# * -------------------------------------------------------------------------------- * #
+# * FAMILY FUNCTIONS
 
 
 def get_parent(page: Path) -> Path:
@@ -37,15 +102,16 @@ def get_parent(page: Path) -> Path:
         # Make the page in the parent directory its parent
         page_directory = page.parent
         parent_directory = page_directory.parent
+        # If each page has its own directory, glob should get only one page
         parent = list(parent_directory.glob(PAGE_PATTERN))[0]
 
     return parent
 
 
-def get_children(page: Path) -> Path:
-    """Get the children of a page"""
+def get_descendants(page: Path) -> list[Path]:
+    """Get all descendants of a page."""
 
-    pass
+    return list(page.glob(f"**/{PAGE_PATTERN}"))
 
 
 def get_all_siblings(page: Path) -> list[Path]:
@@ -119,58 +185,8 @@ def make_md_link(text: str, link: str) -> str:
     return f"[{text}]({link})"
 
 
-def generate_navigation(
-    page: Path,
-    parent: Path,
-    prev_sibling: Path,
-    next_sibling: Path,
-):
-    """Generate the `_Sidebar.md` file for the page."""
-
-    mainhead = "# "
-    line_ending = "  \n"
-    page_url = get_page_url(page)
-
-    # Generate "Navigation"
-    navigation: list[str] = [f"{mainhead}Navigation{line_ending}"]
-
-    if page.name != ROOT_PAGE_NAME:
-        parent_md_link = make_md_link(get_md_name(parent), get_page_url(parent))
-        navigation.append(f"Up: {parent_md_link}{line_ending}")
-
-    if parent != prev_sibling:
-        prev_md_link = make_md_link(
-            get_md_name(prev_sibling), get_page_url(prev_sibling)
-        )
-        navigation.append(f"Prev: {prev_md_link}{line_ending}")
-
-    next_md_link = make_md_link(get_md_name(next_sibling), get_page_url(next_sibling))
-    navigation.append(f"Next: {next_md_link}{line_ending}")
-
-    # Generate "Contents"
-    contents: list[str] = [f"{mainhead}Contents{line_ending}"]
-
-    with open(page) as file:
-        content = file.read()
-        md = Markdown(extensions=["toc"])
-        md.convert(content)
-
-    for token in md.toc_tokens:  # type: ignore  # pylint: disable=no-member
-        token_id = token["id"]
-        name = token["name"]
-        link = make_md_link(name, f"{page_url}#{token_id}")
-        contents.append(f"{link}{line_ending}")
-
-    # Write the sidebar
-    sidebar = page.parent / SIDEBAR_FILENAME
-    with open(sidebar, "w") as file:
-        file.writelines(navigation + contents)
-
-    # Write the footer
-    footer = page.parent / FOOTER_FILENAME
-    with open(footer, "w") as file:
-        file.writelines([line.replace("\n", "&nbsp;" * 6) for line in navigation[1:]])
-
+# * -------------------------------------------------------------------------------- * #
+# * RUN MAIN
 
 if __name__ == "__main__":
     main()
