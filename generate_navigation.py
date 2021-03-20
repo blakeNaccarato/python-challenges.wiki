@@ -84,11 +84,12 @@ if __name__ == "__main__":
     md = Markdown(extensions=["toc"])
     md.convert(content)
 
-    lines: list[str] = ["## Navigation\n"]
+    lines: list[str] = ["# Navigation"]
     for token in md.toc_tokens:
         token_id = token["id"]
         name = token["name"]
-        lines.append(f"#### [{name}]({page_url}#{token_id})\n")
+        lines.append(f"\n\n## [{name}]({page_url}#{token_id})")
+    lines.append("\n")
 
     sidebar = page.parent / SIDEBAR_FILENAME
 
