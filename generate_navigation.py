@@ -83,11 +83,17 @@ if __name__ == "__main__":
 
     md = Markdown(extensions=["toc"])
     md.convert(content)
+    [token["id"] for token in md.toc_tokens]
+    [token["name"] for token in md.toc_tokens]
+
+    lines: list[str] = []
+    for token in md.toc_tokens:
+        token_id = token["id"]
+        name = token["name"]
+        lines.append(f"[{name}]({page_url}#{token_id})\n\n")
 
     sidebar = page.parent / SIDEBAR_FILENAME
 
-    # if not sidebar.exists():
-    #     sidebar.touch()
-
     with open(sidebar, "w") as file:
-        file.write(header_pattern.sub(header_substitution, md.toc))
+        file.writelines(lines)
+        # file.write(header_pattern.sub(header_substitution, md.toc))
