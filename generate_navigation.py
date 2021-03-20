@@ -113,9 +113,9 @@ def generate_navigation(
     prev_md_link = make_md_link(get_md_name(prev_neighbor), get_page_url(prev_neighbor))
     next_md_link = make_md_link(get_md_name(next_neighbor), get_page_url(next_neighbor))
 
-    navigation.append(f"{subhead} ^ {parent_md_link}")
-    navigation.append(f" < {prev_md_link}")
-    navigation.append(f" > {next_md_link}\n")
+    navigation.append(f"^ {parent_md_link}\n")
+    navigation.append(f"< {prev_md_link}\n")
+    navigation.append(f"> {next_md_link}\n")
 
     # Generate "Contents"
     contents: list[str] = [f"{mainhead} Contents\n"]
@@ -128,7 +128,8 @@ def generate_navigation(
     for token in md.toc_tokens:
         token_id = token["id"]
         name = token["name"]
-        contents.append(f"{subhead} [{name}]({page_url}#{token_id})\n")
+        link = make_md_link(name, f"{page_url}#{token_id}")
+        contents.append(f"{link}\n")
 
     # Write the sidebar
     sidebar = page.parent / SIDEBAR_FILENAME
