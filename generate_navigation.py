@@ -111,7 +111,7 @@ def generate_navigation(
     parent_md_link = make_md_link(get_md_name(parent_page), get_page_url(parent_page))
     navigation.append(f"Up: {parent_md_link}  \n")
 
-    if parent_page == prev_neighbor:
+    if parent_page != prev_neighbor:
         prev_md_link = make_md_link(
             get_md_name(prev_neighbor), get_page_url(prev_neighbor)
         )

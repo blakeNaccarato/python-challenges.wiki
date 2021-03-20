@@ -1,6 +1,5 @@
 # Navigation
 Up: [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)  
-Prev: [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)  
 Next: [Getting started](https://github.com/blakeNaccarato/python-challenges/wiki/Getting-started)  
 # Contents
 [Install Python 3.8.8](https://github.com/blakeNaccarato/python-challenges/wiki/First-time-setup#install-python-388)  
