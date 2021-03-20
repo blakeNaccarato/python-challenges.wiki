@@ -131,7 +131,7 @@ def generate_navigation(
         md = Markdown(extensions=["toc"])
         md.convert(content)
 
-    for token in md.toc_tokens:
+    for token in md.toc_tokens:  # type: ignore  # pylint: disable=no-member
         token_id = token["id"]
         name = token["name"]
         link = make_md_link(name, f"{page_url}#{token_id}")
