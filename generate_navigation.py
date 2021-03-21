@@ -1,6 +1,7 @@
-"""Generate navigation links in `_Sidebar.md` and `_Footer.md` for each page."""
+"""Generate wiki navigation links in the sidebar and footer of each page."""
 
 from pathlib import Path
+from typing import Optional
 
 from markdown import Markdown
 
@@ -13,6 +14,12 @@ WIKI_ROOT = "https://github.com/blakeNaccarato/python-challenges/wiki"
 SIDEBAR_FILENAME = "_Sidebar.md"
 FOOTER_FILENAME = "_Footer.md"
 
+# Heading levels indicated by number of "#" in sequence. Changes header size.
+MD_HEAD = "# "
+# Two newlines signifies a paragraph break in Markdown.
+MD_NEWLINE = "\n" * 2
+# Workaround. Markdown converts sequential whitespace (other than \n) to single spaces.
+MD_TAB = "&nbsp;" * 4
 
 # * -------------------------------------------------------------------------------- * #
 # * MAIN
@@ -24,46 +31,53 @@ def main():
     root = Path(ROOT_DIRNAME)
     descendants = get_descendants(root)
 
+    # contents: list[str] = [f"{MAINHEAD}Contents{LINE_ENDING}"]
+
     for page in descendants:
-        generate_navigation(page)
+
+        # Write the tree of nearby pages and the TOC for this page into the sidebar
+
+        toc = get_toc(page)
+        tree = get_tree(page)
+
+        sidebar = page.parent / SIDEBAR_FILENAME
+        with open(sidebar, "w") as file:
+            file.writelines()
+
+        # Write relative navigation links into the footer
+
+        relative_nav: list[str] = []
+        (parent_link, prev_link, next_link) = get_relative_navigation(page)
+
+        if parent_link is not None:
+            relative_nav.append(f"Up: {parent_link}")
+        if prev_link is not None:
+            relative_nav.append(f"Prev: {prev_link}")
+        relative_nav.append(f"Next: {next_link}")
+
+        relative_nav_text = MD_TAB.join(relative_nav)
+
+        footer = page.parent / FOOTER_FILENAME
+        with open(footer, "w") as file:
+            file.write(relative_nav_text)
 
 
 # * -------------------------------------------------------------------------------- * #
-# * MARKDOWN PAGE GENERATION
+# * NAVIGATION TEXT ELEMENTS
 
 
-def generate_navigation(page: Path):
-    """Generate the `_Sidebar.md` file for the page."""
+def get_tree(page: Path) -> str:
+    """Get Markdown links for the tree of pages near a page."""
 
+    # TODO: Implement this
+    pass
+
+
+def get_toc(page: Path) -> list[str]:
+    """Get the table of contents for a page."""
+
+    toc: list[str] = []
     page_url = get_page_url(page)
-
-    # Markdown tokens
-    mainhead = "# "
-    line_ending = "  \n"
-
-    # Get relevant family members
-    parent = get_parent(page)
-    siblings = get_all_siblings(page)
-    (prev_sibling, next_sibling) = get_nearest_siblings(page, siblings)
-
-    # Generate "Navigation"
-    navigation: list[str] = [f"{mainhead}Navigation{line_ending}"]
-
-    if page.name != ROOT_PAGE_NAME:
-        parent_md_link = make_md_link(get_md_name(parent), get_page_url(parent))
-        navigation.append(f"Up: {parent_md_link}{line_ending}")
-
-    if parent != prev_sibling:
-        prev_md_link = make_md_link(
-            get_md_name(prev_sibling), get_page_url(prev_sibling)
-        )
-        navigation.append(f"Prev: {prev_md_link}{line_ending}")
-
-    next_md_link = make_md_link(get_md_name(next_sibling), get_page_url(next_sibling))
-    navigation.append(f"Next: {next_md_link}{line_ending}")
-
-    # Generate "Contents"
-    contents: list[str] = [f"{mainhead}Contents{line_ending}"]
 
     with open(page) as file:
         content = file.read()
@@ -73,22 +87,38 @@ def generate_navigation(page: Path):
     for token in md.toc_tokens:  # type: ignore  # pylint: disable=no-member
         token_id = token["id"]
         name = token["name"]
-        link = make_md_link(name, f"{page_url}#{token_id}")
-        contents.append(f"{link}{line_ending}")
+        link = get_md_link(name, f"{page_url}#{token_id}")
+        toc.append(link)
 
-    # Write the sidebar
-    sidebar = page.parent / SIDEBAR_FILENAME
-    with open(sidebar, "w") as file:
-        file.writelines(navigation + contents)
+    MD_NEWLINE.join(toc)
 
-    # Write the footer
-    footer = page.parent / FOOTER_FILENAME
-    with open(footer, "w") as file:
-        file.writelines([line.replace("\n", "&nbsp;" * 6) for line in navigation[1:]])
+    return toc
+
+
+def get_relative_navigation(page: Path) -> tuple[Optional[str], Optional[str], str]:
+    """Get the parent, previous, and next Markdown links."""
+
+    nearest_family = get_nearest_family(page)
+    (parent, prev_sibling, next_sibling) = nearest_family
+
+    # Get parent link for any page except for Home
+    parent_link = None
+    if page.name != ROOT_PAGE_NAME:
+        parent_link = get_md_link(get_md_name(parent), get_page_url(parent))
+
+    # Get previous link for pages with a different previous sibling than their parent
+    prev_link = None
+    if parent != prev_sibling:
+        prev_link = get_md_link(get_md_name(prev_sibling), get_page_url(prev_sibling))
+
+    # Get next link
+    next_link = get_md_link(get_md_name(next_sibling), get_page_url(next_sibling))
+
+    return parent_link, prev_link, next_link
 
 
 # * -------------------------------------------------------------------------------- * #
-# * MARKDOWN HELPER FUNCTIONS
+# * MARKDOWN
 
 
 def get_md_name(page: Path) -> str:
@@ -103,14 +133,73 @@ def get_page_url(page: Path) -> str:
     return f"{WIKI_ROOT}/{page.stem}"
 
 
-def make_md_link(text: str, link: str) -> str:
-    """Make a link in Markdown format."""
+def get_md_link(text: str, link: str) -> str:
+    """Get a link in Markdown format."""
 
     return f"[{text}]({link})"
 
 
 # * -------------------------------------------------------------------------------- * #
-# * FAMILY FUNCTIONS
+# * FAMILY
+
+
+def get_descendants(page: Path) -> list[Path]:
+    """Get a page and all of its descendants."""
+
+    return list(page.glob(f"**/{PAGE_PATTERN}"))
+
+
+def get_nearest_family(page: Path) -> tuple[Path, Path, Path]:
+    """Get a page's parent and its nearest siblings."""
+
+    parent = get_parent(page)
+    siblings = get_siblings(page)
+
+    if page.name == ROOT_PAGE_NAME:
+        prev_sibling = page  # The Home page is its own previous sibling
+        next_sibling = siblings[0]  # The next page is its next sibling
+    else:
+        page_position = siblings.index(page)
+
+        # Get the previous sibling
+        is_first_child = page_position == 0
+        if is_first_child:
+            prev_sibling = get_parent(page)
+        else:
+            prev_sibling = siblings[page_position - 1]
+
+        # Get the next sibling
+        any_subpages = any(item.is_dir() for item in page.parent.iterdir())
+        is_last_child = page_position == len(siblings) - 1
+        if any_subpages:
+            # Make a page with children have its first child as a sibling
+            first_child_dir = [p for p in page.parent.iterdir() if p.is_dir()][0]
+            first_child = list(first_child_dir.glob(PAGE_PATTERN))[0]
+            next_sibling = first_child
+        elif is_last_child:
+            # Make the next sibling of the parent also the next sibling of this page
+            (*_, next_sibling_of_parent) = get_nearest_family(parent)
+            next_sibling = next_sibling_of_parent
+        else:
+            next_sibling = siblings[page_position + 1]
+
+    return parent, prev_sibling, next_sibling
+
+
+def get_siblings(page: Path) -> list[Path]:
+    """Get a page and its siblings."""
+
+    parent = get_parent(page)
+    children_of_parent = get_children(parent)
+    siblings = children_of_parent
+    return siblings
+
+
+def get_children(page: Path) -> list[Path]:
+    """Get the children of a page."""
+
+    parent_directory = page.parent
+    return list(parent_directory.glob(f"*/{PAGE_PATTERN}"))
 
 
 def get_parent(page: Path) -> Path:
@@ -128,72 +217,6 @@ def get_parent(page: Path) -> Path:
         parent = list(parent_directory.glob(PAGE_PATTERN))[0]
 
     return parent
-
-
-def get_descendants(page: Path) -> list[Path]:
-    """Get all descendants of a page."""
-
-    return list(page.glob(f"**/{PAGE_PATTERN}"))
-
-
-def get_children(page: Path) -> list[Path]:
-    """Get the children of a page."""
-
-    parent_directory = page.parent
-    return list(parent_directory.glob(f"*/{PAGE_PATTERN}"))
-
-
-def get_all_siblings(page: Path) -> list[Path]:
-    """Get the siblings of a page, including itself."""
-
-    parent = get_parent(page)
-    children_of_parent = get_children(parent)
-    siblings = children_of_parent
-
-    if page.name == ROOT_PAGE_NAME:
-        # Make the Home page a sibling of its children
-        siblings.append(page)
-
-    return siblings
-
-
-def get_nearest_siblings(page: Path, siblings: list[Path]) -> tuple[Path, Path]:
-    """Get a page's nearest siblings."""
-
-    if page.name == ROOT_PAGE_NAME:
-        prev_sibling = page  # The Home page is its own previous sibling
-        next_sibling = siblings[0]  # The next page is its next sibling
-    else:
-        any_subpages = any(p.is_dir() for p in page.parent.iterdir())
-        page_position = siblings.index(page)
-
-        is_first_child = page_position == 0
-        is_last_child = page_position == len(siblings) - 1
-
-        # Get the previous sibling
-        if is_first_child:
-            prev_sibling = get_parent(page)
-        else:
-            prev_sibling = siblings[page_position - 1]
-
-        # Get the next sibling
-
-        if any_subpages:
-            # Make a page with children have its first child as a sibling
-            first_child_dir = [p for p in page.parent.iterdir() if p.is_dir()][0]
-            first_child = list(first_child_dir.glob(PAGE_PATTERN))[0]
-            next_sibling = first_child
-
-        elif is_last_child:
-            # Make the next sibling of the parent also the next sibling of this page
-            parent = get_parent(page)
-            parent_siblings = get_all_siblings(parent)
-            (_, next_sibling_of_parent) = get_nearest_siblings(parent, parent_siblings)
-            next_sibling = next_sibling_of_parent
-        else:
-            next_sibling = siblings[page_position + 1]
-
-    return prev_sibling, next_sibling
 
 
 # * -------------------------------------------------------------------------------- * #
