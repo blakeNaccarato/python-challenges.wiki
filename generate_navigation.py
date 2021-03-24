@@ -1,5 +1,6 @@
 """Generate wiki navigation links in the sidebar and footer of each page."""
 
+import itertools
 from pathlib import Path
 from typing import Optional
 
@@ -40,26 +41,26 @@ def main():
         toc = get_toc(page)
         tree = get_tree(page)
 
-        sidebar = page.parent / SIDEBAR_FILENAME
-        with open(sidebar, "w") as file:
-            file.writelines()
+        # sidebar = page.parent / SIDEBAR_FILENAME
+        # with open(sidebar, "w") as file:
+        #     file.writelines()
 
-        # Write relative navigation links into the footer
+        # # Write relative navigation links into the footer
 
-        relative_nav: list[str] = []
-        (parent_link, prev_link, next_link) = get_relative_navigation(page)
+        # relative_nav: list[str] = []
+        # (parent_link, prev_link, next_link) = get_relative_navigation(page)
 
-        if parent_link is not None:
-            relative_nav.append(f"Up: {parent_link}")
-        if prev_link is not None:
-            relative_nav.append(f"Prev: {prev_link}")
-        relative_nav.append(f"Next: {next_link}")
+        # if parent_link is not None:
+        #     relative_nav.append(f"Up: {parent_link}")
+        # if prev_link is not None:
+        #     relative_nav.append(f"Prev: {prev_link}")
+        # relative_nav.append(f"Next: {next_link}")
 
-        relative_nav_text = MD_TAB.join(relative_nav)
+        # relative_nav_text = MD_TAB.join(relative_nav)
 
-        footer = page.parent / FOOTER_FILENAME
-        with open(footer, "w") as file:
-            file.write(relative_nav_text)
+        # footer = page.parent / FOOTER_FILENAME
+        # with open(footer, "w") as file:
+        #     file.write(relative_nav_text)
 
 
 # * -------------------------------------------------------------------------------- * #
@@ -69,14 +70,38 @@ def main():
 def get_tree(page: Path) -> str:
     """Get Markdown links for the tree of pages near a page."""
 
-    # TODO: Implement this
-    pass
+    # TODO: Make current page bold.
+
+    parent = get_parent(page)
+    siblings = get_siblings(page)
+    children = get_children(page)
+
+    parent_links = [get_page_link(parent)]  # for later concatenation w/ lists
+    sibling_links = [get_page_link(sibling) for sibling in siblings]
+    child_links = [get_page_link(child) for child in children]
+
+    sibling_links = [f"{MD_TAB}{link}" for link in sibling_links]  # indent one tab
+    child_links = [f"{MD_TAB * 2}{link}" for link in child_links]  # indent two tabs
+
+    # insert siblings
+    if page.name == ROOT_PAGE_NAME:
+        tree = MD_NEWLINE.join(parent_links + child_links)
+    else:
+        page_idx = 1 + siblings.index(page)
+        subtree = list(
+            itertools.chain(
+                sibling_links[:page_idx], child_links, sibling_links[page_idx:]
+            )
+        )
+        tree = MD_NEWLINE.join(parent_links + subtree)
+
+    return tree
 
 
-def get_toc(page: Path) -> list[str]:
+def get_toc(page: Path) -> str:
     """Get the table of contents for a page."""
 
-    toc: list[str] = []
+    toc_list: list[str] = []
     page_url = get_page_url(page)
 
     with open(page) as file:
@@ -88,11 +113,11 @@ def get_toc(page: Path) -> list[str]:
         token_id = token["id"]
         name = token["name"]
         link = get_md_link(name, f"{page_url}#{token_id}")
-        toc.append(link)
+        toc_list.append(link)
 
-    MD_NEWLINE.join(toc)
+    toc = MD_NEWLINE.join(toc_list)
 
-    return toc
+    return MD_NEWLINE.join(toc)
 
 
 def get_relative_navigation(page: Path) -> tuple[Optional[str], Optional[str], str]:
@@ -104,15 +129,15 @@ def get_relative_navigation(page: Path) -> tuple[Optional[str], Optional[str], s
     # Get parent link for any page except for Home
     parent_link = None
     if page.name != ROOT_PAGE_NAME:
-        parent_link = get_md_link(get_md_name(parent), get_page_url(parent))
+        parent_link = get_page_link(parent)
 
     # Get previous link for pages with a different previous sibling than their parent
     prev_link = None
     if parent != prev_sibling:
-        prev_link = get_md_link(get_md_name(prev_sibling), get_page_url(prev_sibling))
+        prev_link = get_page_link(prev_sibling)
 
     # Get next link
-    next_link = get_md_link(get_md_name(next_sibling), get_page_url(next_sibling))
+    next_link = get_page_link(next_sibling)
 
     return parent_link, prev_link, next_link
 
@@ -131,6 +156,12 @@ def get_page_url(page: Path) -> str:
     """Get the URL for a page."""
 
     return f"{WIKI_ROOT}/{page.stem}"
+
+
+def get_page_link(page: Path) -> str:
+    """Get a link to a page in Markdown format."""
+
+    return get_md_link(get_md_name(page), get_page_url(page))
 
 
 def get_md_link(text: str, link: str) -> str:
