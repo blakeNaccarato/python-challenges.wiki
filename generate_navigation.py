@@ -17,7 +17,6 @@ FOOTER_FILENAME = "_Footer.md"
 # Heading levels indicated by number of "#" in sequence. Changes header size.
 MD_HEAD = "# "
 # Two newlines signifies a paragraph break in Markdown.
-# MD_NEWLINE = "\n" * 2
 MD_NEWLINE = "  \n"
 # Workaround. Markdown converts sequential whitespace (other than \n) to single spaces.
 MD_TAB = "&nbsp;" * 4
