@@ -70,8 +70,6 @@ def main():
 def get_tree(page: Path) -> str:
     """Get Markdown links for the tree of pages near a page."""
 
-    # TODO: Make current page bold.
-
     parent = get_parent(page)
     siblings = get_siblings(page)
     children = get_children(page)
@@ -85,12 +83,15 @@ def get_tree(page: Path) -> str:
 
     # insert children
     if page.name == ROOT_PAGE_NAME:
+        parent_links[0] = bold_md(parent_links[0])
         tree = MD_NEWLINE.join(parent_links + child_links)
     else:
-        page_idx = 1 + siblings.index(page)
+        page_idx = siblings.index(page)
+        insert_idx = page_idx + 1
+        sibling_links[page_idx] = bold_md(sibling_links[page_idx])
         subtree = list(
             itertools.chain(
-                sibling_links[:page_idx], child_links, sibling_links[page_idx:]
+                sibling_links[:insert_idx], child_links, sibling_links[insert_idx:]
             )
         )
         tree = MD_NEWLINE.join(parent_links + subtree)
@@ -146,16 +147,10 @@ def get_relative_navigation(page: Path) -> tuple[Optional[str], Optional[str], s
 # * MARKDOWN
 
 
-def get_md_name(page: Path) -> str:
-    """Get the human-readable name for a page, as in Markdown."""
+def bold_md(text: str) -> str:
+    """Make text bold in Markdown format."""
 
-    return page.stem.replace("-", " ")
-
-
-def get_page_url(page: Path) -> str:
-    """Get the URL for a page."""
-
-    return f"{WIKI_ROOT}/{page.stem}"
+    return f"**{text}**"
 
 
 def get_page_link(page: Path) -> str:
@@ -168,6 +163,18 @@ def get_md_link(text: str, link: str) -> str:
     """Get a link in Markdown format."""
 
     return f"[{text}]({link})"
+
+
+def get_md_name(page: Path) -> str:
+    """Get the human-readable name for a page, as in Markdown."""
+
+    return page.stem.replace("-", " ")
+
+
+def get_page_url(page: Path) -> str:
+    """Get the URL for a page."""
+
+    return f"{WIKI_ROOT}/{page.stem}"
 
 
 # * -------------------------------------------------------------------------------- * #
