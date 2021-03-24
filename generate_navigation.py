@@ -39,19 +39,19 @@ def main():
 
         tree = get_tree(page)
         toc = get_toc(page)
-        sidebar_text = MD_NEWLINE.join(["Tree", tree, "TOC", toc])
+        # sidebar_text = MD_NEWLINE.join(["Tree", tree, "TOC", toc])
 
-        sidebar = page.parent / SIDEBAR_FILENAME
-        with open(sidebar, "w") as file:
-            file.write(sidebar_text)
+        # sidebar = page.parent / SIDEBAR_FILENAME
+        # with open(sidebar, "w") as file:
+        #     file.write(sidebar_text)
 
         # Write relative navigation links into the footer
 
         nav = get_relative_nav(page)
 
-        footer = page.parent / FOOTER_FILENAME
-        with open(footer, "w") as file:
-            file.write(nav)
+        # footer = page.parent / FOOTER_FILENAME
+        # with open(footer, "w") as file:
+        #     file.write(nav)
 
 
 # * -------------------------------------------------------------------------------- * #
@@ -62,31 +62,44 @@ def get_tree(page: Path) -> str:
     """Get Markdown links for the tree of pages near a page."""
 
     parent = get_parent(page)
+    parent_and_uncles = get_siblings(parent)
     siblings = get_siblings(page)
     children = get_children(page)
 
-    parent_links = [get_page_link(parent)]  # for later concatenation w/ lists
-    sibling_links = [get_page_link(sibling) for sibling in siblings]
-    child_links = [get_page_link(child) for child in children]
+    parent_and_uncle_links = [get_page_link(page) for page in parent_and_uncles]
+    sibling_links = [get_page_link(page) for page in siblings]
+    child_links = [get_page_link(page) for page in children]
 
     sibling_links = [f"{MD_TAB}{link}" for link in sibling_links]  # indent one tab
     child_links = [f"{MD_TAB * 2}{link}" for link in child_links]  # indent two tabs
 
     # insert children
     if page.name == ROOT_PAGE_NAME:
-        parent_links[0] = bold_md(parent_links[0])
-        tree = MD_NEWLINE.join(parent_links + child_links)
+        parent_link = bold_md(get_page_link(page))
+        tree = MD_NEWLINE.join([parent_link] + child_links)
+    elif parent.name == ROOT_PAGE_NAME:
+        pass
+        # TODO
     else:
-        page_idx = siblings.index(page)
-        insert_idx = page_idx + 1
-        sibling_links[page_idx] = bold_md(sibling_links[page_idx])
-        subtree = list(
-            itertools.chain(
-                sibling_links[:insert_idx], child_links, sibling_links[insert_idx:]
-            )
-        )
-        tree = MD_NEWLINE.join(parent_links + subtree)
+        # TODO
+        parent_idx = parent_and_uncles.index(parent)
+        first_insert_idx = parent_idx + 1
+        tree = insert_subtree(parent_and_uncle_links, sibling_links, first_insert_idx)
 
+        page_idx = siblings.index(page)
+        next_insert_idx = first_insert_idx + page_idx + 1
+        sibling_links[page_idx] = bold_md(sibling_links[page_idx])
+        tree = insert_subtree(tree, child_links, next_insert_idx)
+        tree = MD_NEWLINE.join(parent_and_uncle_links + subtree)
+
+    tree = None
+    return tree
+
+
+def insert_subtree(tree: list[str], subtree: list[str], index: int):
+    """Insert a subtree into a tree."""
+
+    tree = list(itertools.chain(tree[:index], subtree, tree[index:]))
     return tree
 
 
