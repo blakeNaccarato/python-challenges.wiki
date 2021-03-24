@@ -18,7 +18,7 @@ FOOTER_FILENAME = "_Footer.md"
 MD_HEAD = "# "
 # Two newlines signifies a paragraph break in Markdown.
 # MD_NEWLINE = "\n" * 2
-MD_NEWLINE = "\n  "
+MD_NEWLINE = "  \n"
 # Workaround. Markdown converts sequential whitespace (other than \n) to single spaces.
 MD_TAB = "&nbsp;" * 4
 
