@@ -1,0 +1,1 @@
+Up: [Projects](https://github.com/blakeNaccarato/python-challenges/wiki/Projects)&nbsp;&nbsp;&nbsp;&nbsp;Next: [Python Basics](https://github.com/blakeNaccarato/python-challenges/wiki/Python-Basics)
