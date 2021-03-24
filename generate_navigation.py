@@ -2,7 +2,6 @@
 
 import itertools
 from pathlib import Path
-from typing import Optional
 
 from markdown import Markdown
 
@@ -38,29 +37,21 @@ def main():
 
         # Write the tree of nearby pages and the TOC for this page into the sidebar
 
-        toc = get_toc(page)
         tree = get_tree(page)
+        toc = get_toc(page)
+        sidebar_text = MD_NEWLINE.join(["Tree", tree, "TOC", toc])
 
-        # sidebar = page.parent / SIDEBAR_FILENAME
-        # with open(sidebar, "w") as file:
-        #     file.writelines()
+        sidebar = page.parent / SIDEBAR_FILENAME
+        with open(sidebar, "w") as file:
+            file.write(sidebar_text)
 
-        # # Write relative navigation links into the footer
+        # Write relative navigation links into the footer
 
-        # relative_nav: list[str] = []
-        # (parent_link, prev_link, next_link) = get_relative_navigation(page)
+        nav = get_relative_nav(page)
 
-        # if parent_link is not None:
-        #     relative_nav.append(f"Up: {parent_link}")
-        # if prev_link is not None:
-        #     relative_nav.append(f"Prev: {prev_link}")
-        # relative_nav.append(f"Next: {next_link}")
-
-        # relative_nav_text = MD_TAB.join(relative_nav)
-
-        # footer = page.parent / FOOTER_FILENAME
-        # with open(footer, "w") as file:
-        #     file.write(relative_nav_text)
+        footer = page.parent / FOOTER_FILENAME
+        with open(footer, "w") as file:
+            file.write(nav)
 
 
 # * -------------------------------------------------------------------------------- * #
@@ -121,7 +112,9 @@ def get_toc(page: Path) -> str:
     return MD_NEWLINE.join(toc)
 
 
-def get_relative_navigation(page: Path) -> tuple[Optional[str], Optional[str], str]:
+def get_relative_nav(
+    page: Path, nav_head: tuple[str, str, str] = ("Up: ", "Prev: ", "Next: ")
+) -> str:
     """Get the parent, previous, and next Markdown links."""
 
     nearest_family = get_nearest_family(page)
@@ -140,7 +133,18 @@ def get_relative_navigation(page: Path) -> tuple[Optional[str], Optional[str], s
     # Get next link
     next_link = get_page_link(next_sibling)
 
-    return parent_link, prev_link, next_link
+    # Build the text
+    relative_nav: list[str] = []
+
+    if parent_link is not None:
+        relative_nav.append(f"{nav_head[0]}{parent_link}")
+    if prev_link is not None:
+        relative_nav.append(f"{nav_head[1]}{prev_link}")
+    relative_nav.append(f"{nav_head[2]}{next_link}")
+
+    nav = MD_TAB.join(relative_nav)
+
+    return nav
 
 
 # * -------------------------------------------------------------------------------- * #
