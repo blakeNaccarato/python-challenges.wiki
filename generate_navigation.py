@@ -109,7 +109,7 @@ def get_toc(page: Path) -> str:
 
     toc = MD_NEWLINE.join(toc_list)
 
-    return MD_NEWLINE.join(toc)
+    return toc
 
 
 def get_relative_nav(
