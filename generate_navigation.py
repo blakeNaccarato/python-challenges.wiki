@@ -83,7 +83,7 @@ def get_tree(page: Path) -> str:
     sibling_links = [f"{MD_TAB}{link}" for link in sibling_links]  # indent one tab
     child_links = [f"{MD_TAB * 2}{link}" for link in child_links]  # indent two tabs
 
-    # insert siblings
+    # insert children
     if page.name == ROOT_PAGE_NAME:
         tree = MD_NEWLINE.join(parent_links + child_links)
     else:
