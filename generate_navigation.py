@@ -225,15 +225,15 @@ def get_nearest_family(page: Path) -> tuple[Path, Path, Path]:
         # Get the next sibling
         any_subpages = any(item.is_dir() for item in page.parent.iterdir())
         is_last_child = page_position == len(siblings) - 1
-        if any_subpages:
+        if is_last_child:
+            # Make the next sibling of the parent also the next sibling of this page
+            (*_, next_sibling_of_parent) = get_nearest_family(parent)
+            next_sibling = next_sibling_of_parent
+        elif any_subpages:
             # Make a page with children have its first child as a sibling
             first_child_dir = [p for p in page.parent.iterdir() if p.is_dir()][0]
             first_child = list(first_child_dir.glob(PAGE_PATTERN))[0]
             next_sibling = first_child
-        elif is_last_child:
-            # Make the next sibling of the parent also the next sibling of this page
-            (*_, next_sibling_of_parent) = get_nearest_family(parent)
-            next_sibling = next_sibling_of_parent
         else:
             next_sibling = siblings[page_position + 1]
 
