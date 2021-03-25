@@ -16,7 +16,7 @@ SIDEBAR_FILENAME = "_Sidebar.md"
 FOOTER_FILENAME = "_Footer.md"
 
 # Glyphs to place in the footer next to "Up", "Prev", and "Next" navigation links.
-NAV_HEAD = ("^", "<", r"\>")
+NAV_HEAD = ("Up: ", "Prev: ", "Next: ")
 # Heading levels indicated by number of "#" in sequence. Changes header size.
 MD_HEAD = "# "
 # Two newlines signifies a paragraph break in Markdown.

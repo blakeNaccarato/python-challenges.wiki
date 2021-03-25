@@ -1,1 +1,1 @@
-^[Home](https://github.com/blakeNaccarato/python-challenges/wiki/Home)&nbsp;&nbsp;&nbsp;&nbsp;\>[First time setup](https://github.com/blakeNaccarato/python-challenges/wiki/First-time-setup)
+Up: [Home](https://github.com/blakeNaccarato/python-challenges/wiki/Home)&nbsp;&nbsp;&nbsp;&nbsp;Next: [First time setup](https://github.com/blakeNaccarato/python-challenges/wiki/First-time-setup)
