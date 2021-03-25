@@ -1,5 +1,3 @@
-# python-challenges
-
 This repo will allow us to solve Python challenges collaboratively. We will catch up in the occasional remote meeting, usually on Saturdays @ 10AM PST. The next meeting will be on **Saturday, May 01 @ 10AM PST**. Closer to the meeting time, check back here for [links to remote collaboration]. In the meantime, you can start to progress through the [first-time setup] section below if you like. Use the new [Discussions] feature in the banner of [this repo on GitHub] if you have any questions, troubles, or if you just want to share your progress on challenges!
 
 [links to remote collaboration]: #links-for-the-meeting
