@@ -1,1 +1,1 @@
-Up: [Projects](https://github.com/blakeNaccarato/python-challenges/wiki/Projects)&nbsp;&nbsp;&nbsp;&nbsp;Prev: [Hello](https://github.com/blakeNaccarato/python-challenges/wiki/Hello)&nbsp;&nbsp;&nbsp;&nbsp;Next: [April 2021](https://github.com/blakeNaccarato/python-challenges/wiki/April-2021)
+^[Projects](https://github.com/blakeNaccarato/python-challenges/wiki/Projects)&nbsp;&nbsp;&nbsp;&nbsp;<[Hello](https://github.com/blakeNaccarato/python-challenges/wiki/Hello)&nbsp;&nbsp;&nbsp;&nbsp;\>[April 2021](https://github.com/blakeNaccarato/python-challenges/wiki/April-2021)

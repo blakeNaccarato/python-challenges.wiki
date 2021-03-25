@@ -1,1 +1,1 @@
-Up: [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)&nbsp;&nbsp;&nbsp;&nbsp;Next: [Getting started](https://github.com/blakeNaccarato/python-challenges/wiki/Getting-started)
+^[Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)&nbsp;&nbsp;&nbsp;&nbsp;\>[Getting started](https://github.com/blakeNaccarato/python-challenges/wiki/Getting-started)

@@ -15,6 +15,8 @@ WIKI_ROOT = "https://github.com/blakeNaccarato/python-challenges/wiki"
 SIDEBAR_FILENAME = "_Sidebar.md"
 FOOTER_FILENAME = "_Footer.md"
 
+# Glyphs to place in the footer next to "Up", "Prev", and "Next" navigation links.
+NAV_HEAD = ("^", "<", r"\>")
 # Heading levels indicated by number of "#" in sequence. Changes header size.
 MD_HEAD = "# "
 # Two newlines signifies a paragraph break in Markdown.
@@ -45,7 +47,7 @@ def main():
             file.write(sidebar_text)
 
         # Write relative navigation links into the footer
-        nav = get_relative_nav(page)
+        nav = get_relative_nav(page, NAV_HEAD)
         footer = page.parent / FOOTER_FILENAME
         with open(footer, "w") as file:
             file.write(nav)
@@ -126,9 +128,7 @@ def get_toc(page: Path) -> str:
     return toc
 
 
-def get_relative_nav(
-    page: Path, nav_head: tuple[str, str, str] = ("Up: ", "Prev: ", "Next: ")
-) -> str:
+def get_relative_nav(page: Path, nav_head: tuple[str, str, str]) -> str:
     """Get the parent, previous, and next Markdown links."""
 
     relative_nav: list[str] = []

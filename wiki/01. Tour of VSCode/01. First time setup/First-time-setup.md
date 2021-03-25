@@ -8,6 +8,10 @@ Install Python using the [Python 3.8.8 64-bit installer]. Make sure **not to add
 
 ![Python installation screenshots](https://i.imgur.com/5mUiTTU.png)
 
+### What about third
+
+Hello.
+
 ## Install PowerShell 7.1.3
 
 Download [PowerShell v7.1.3] and install it. The link is an `*.msi` file. Double-click it to install.
