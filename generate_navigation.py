@@ -7,6 +7,7 @@ from markdown import Markdown
 
 ROOT_DIRNAME = "wiki"
 ROOT_PAGE_NAME = "Home.md"
+ROOT_PAGE = Path(ROOT_DIRNAME) / ROOT_PAGE_NAME
 PAGE_PATTERN = "[!_]*.md"
 
 WIKI_ROOT = "https://github.com/blakeNaccarato/python-challenges/wiki"
@@ -31,27 +32,23 @@ def main():
     root = Path(ROOT_DIRNAME)
     descendants = get_descendants(root)
 
-    # contents: list[str] = [f"{MAINHEAD}Contents{LINE_ENDING}"]
-
     for page in descendants:
 
         # Write the tree of nearby pages and the TOC for this page into the sidebar
-
         tree = get_tree(page)
         toc = get_toc(page)
-        # sidebar_text = MD_NEWLINE.join(["Tree", tree, "TOC", toc])
-
-        # sidebar = page.parent / SIDEBAR_FILENAME
-        # with open(sidebar, "w") as file:
-        #     file.write(sidebar_text)
+        sidebar_text = MD_NEWLINE.join(
+            [f"{MD_HEAD}Directory", tree, f"{MD_HEAD}Contents", toc]
+        )
+        sidebar = page.parent / SIDEBAR_FILENAME
+        with open(sidebar, "w") as file:
+            file.write(sidebar_text)
 
         # Write relative navigation links into the footer
-
         nav = get_relative_nav(page)
-
-        # footer = page.parent / FOOTER_FILENAME
-        # with open(footer, "w") as file:
-        #     file.write(nav)
+        footer = page.parent / FOOTER_FILENAME
+        with open(footer, "w") as file:
+            file.write(nav)
 
 
 # * -------------------------------------------------------------------------------- * #
@@ -61,44 +58,48 @@ def main():
 def get_tree(page: Path) -> str:
     """Get Markdown links for the tree of pages near a page."""
 
-    parent = get_parent(page)
-    parent_and_uncles = get_siblings(parent)
-    siblings = get_siblings(page)
-    children = get_children(page)
-
-    parent_and_uncle_links = [get_page_link(page) for page in parent_and_uncles]
-    sibling_links = [get_page_link(page) for page in siblings]
-    child_links = [get_page_link(page) for page in children]
-
-    sibling_links = [f"{MD_TAB}{link}" for link in sibling_links]  # indent one tab
-    child_links = [f"{MD_TAB * 2}{link}" for link in child_links]  # indent two tabs
-
-    # insert children
-    if page.name == ROOT_PAGE_NAME:
-        parent_link = bold_md(get_page_link(page))
-        tree = MD_NEWLINE.join([parent_link] + child_links)
-    elif parent.name == ROOT_PAGE_NAME:
-        pass
-        # TODO
+    # Start the tree at root or with the page and its siblings
+    if page == ROOT_PAGE:
+        # Tree is a list of just the root page
+        tree = [bold_md(get_page_link(page))]
+        page_idx = 0
     else:
-        # TODO
-        parent_idx = parent_and_uncles.index(parent)
-        first_insert_idx = parent_idx + 1
-        tree = insert_subtree(parent_and_uncle_links, sibling_links, first_insert_idx)
-
+        siblings = get_siblings(page)
+        tree = [get_page_link(page) for page in siblings]
         page_idx = siblings.index(page)
-        next_insert_idx = first_insert_idx + page_idx + 1
-        sibling_links[page_idx] = bold_md(sibling_links[page_idx])
-        tree = insert_subtree(tree, child_links, next_insert_idx)
-        tree = MD_NEWLINE.join(parent_and_uncle_links + subtree)
+        tree[page_idx] = bold_md(tree[page_idx])
 
-    tree = None
-    return tree
+    # Insert child links below the page
+    children = get_children(page)
+    child_links = [get_page_link(page) for page in children]
+    tree = insert_subtree(subtree=child_links, tree=tree, index=page_idx)
+
+    # Only worry about parents if it's not the root page
+    if page != ROOT_PAGE:
+
+        parent = get_parent(page)
+
+        if parent == ROOT_PAGE:
+            # Insert the working tree below the root page
+            parent_links = [get_page_link(parent)]
+            parent_idx = 0
+            tree = insert_subtree(subtree=tree, tree=parent_links, index=parent_idx)
+        else:
+            # Insert the working tree below the parent page in the list of parents
+            parents = get_siblings(parent)
+            parent_links = [get_page_link(page) for page in parents]
+            parent_idx = parents.index(parent)
+            tree = insert_subtree(subtree=tree, tree=parent_links, index=parent_idx)
+
+    return MD_NEWLINE.join(tree)
 
 
-def insert_subtree(tree: list[str], subtree: list[str], index: int):
-    """Insert a subtree into a tree."""
+def insert_subtree(subtree: list[str], tree: list[str], index: int):
+    """Insert a subtree into a tree after the specified index."""
 
+    index += 1  # To insert *after* the specified index.
+
+    subtree = [f"{MD_TAB}{i}" for i in subtree]
     tree = list(itertools.chain(tree[:index], subtree, tree[index:]))
     return tree
 
@@ -130,29 +131,27 @@ def get_relative_nav(
 ) -> str:
     """Get the parent, previous, and next Markdown links."""
 
+    relative_nav: list[str] = []
+
     nearest_family = get_nearest_family(page)
     (parent, prev_sibling, next_sibling) = nearest_family
 
     # Get parent link for any page except for Home
-    parent_link = None
-    if page.name != ROOT_PAGE_NAME:
+    if page == ROOT_PAGE:
+        parent_link = None
+    else:
         parent_link = get_page_link(parent)
+        relative_nav.append(f"{nav_head[0]}{parent_link}")
 
     # Get previous link for pages with a different previous sibling than their parent
-    prev_link = None
-    if parent != prev_sibling:
+    if parent == prev_sibling:
+        prev_link = None
+    else:
         prev_link = get_page_link(prev_sibling)
+        relative_nav.append(f"{nav_head[1]}{prev_link}")
 
     # Get next link
     next_link = get_page_link(next_sibling)
-
-    # Build the text
-    relative_nav: list[str] = []
-
-    if parent_link is not None:
-        relative_nav.append(f"{nav_head[0]}{parent_link}")
-    if prev_link is not None:
-        relative_nav.append(f"{nav_head[1]}{prev_link}")
     relative_nav.append(f"{nav_head[2]}{next_link}")
 
     nav = MD_TAB.join(relative_nav)
@@ -260,7 +259,7 @@ def get_children(page: Path) -> list[Path]:
 def get_parent(page: Path) -> Path:
     """Get the parent of a page."""
 
-    if page.name == ROOT_PAGE_NAME:
+    if page == ROOT_PAGE:
         # Make the Home page its own parent
         parent = page
 
