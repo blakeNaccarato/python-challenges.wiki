@@ -2,6 +2,7 @@
 
 import itertools
 from pathlib import Path
+from typing import Optional
 
 from markdown import Markdown
 
@@ -24,17 +25,24 @@ MD_NEWLINE = "  \n"
 # Workaround. Markdown converts sequential whitespace (other than \n) to single spaces.
 MD_TAB = "&nbsp;" * 4
 
-# * -------------------------------------------------------------------------------- * #
-# * MAIN
-
 
 def main():
     """Runs only if this file is run directly, rather than imported."""
 
-    root = Path(ROOT_DIRNAME)
-    descendants = get_descendants(root)
+    add("Yep this is it", after="Getting started")
 
-    for page in descendants:
+
+# * -------------------------------------------------------------------------------- * #
+# * CLI
+
+
+def up():
+    """Update sidebars and footers."""
+
+    root = Path(ROOT_DIRNAME)
+    pages = get_descendants(root)
+
+    for page in pages:
 
         # Write the tree of nearby pages and the TOC for this page into the sidebar
         tree = get_tree(page)
@@ -51,6 +59,25 @@ def main():
         footer = page.parent / FOOTER_FILENAME
         with open(footer, "w") as file:
             file.write(nav)
+
+
+def add(name: str, after: Optional[str] = None, under: Optional[str] = None):
+    """Add a new page after the specified page."""
+
+    root = Path(ROOT_DIRNAME)
+    pages = get_descendants(root)
+    page_names = [get_md_name(page).lower() for page in pages]
+
+    if after is not None:
+        after = after.lower()
+        idx = page_names.index(after)
+        page = pages[idx]
+        parent_directory = get_parent(page).parent
+        siblings = get_siblings(page)
+        assert True
+        # TODO
+    elif under is not None:
+        pass
 
 
 # * -------------------------------------------------------------------------------- * #
