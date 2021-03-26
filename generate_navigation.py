@@ -87,12 +87,11 @@ def add(name: str, at_name: str, relative_to: str = "after"):
         # Shift sibling directory numbering to accomdate the new page
         for sibling in siblings_after:
             sibling_dir = sibling.parent
-
-            position = int(sibling_dir.name.split(" ")[0])
-            position += 1
-            new_dir_name = get_dir_name(get_human_name(sibling.stem), position)
-
-            sibling_dir.rename(new_dir_name)
+            sibling_position = int(sibling_dir.name.split(" ")[0])
+            sibling_position += 1
+            new_dir_name = get_dir_name(get_human_name(sibling.stem), sibling_position)
+            new_dir = at_dir / new_dir_name
+            sibling_dir.rename(new_dir)
 
     make_page(name, at_dir, position)
 
