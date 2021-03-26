@@ -3,6 +3,7 @@
 import itertools
 from pathlib import Path
 
+import fire
 from markdown import Markdown
 
 ROOT_DIRNAME = "wiki"
@@ -31,14 +32,19 @@ WIDTH = 2
 def main():
     """Runs only if this file is run directly, rather than imported."""
 
-    add("Yep this is it", "Getting started", "after")
+    fire.Fire(
+        {
+            "up": update_navigation,
+            "add": add_page,
+        }
+    )
 
 
 # * -------------------------------------------------------------------------------- * #
 # * CLI
 
 
-def up():
+def update_navigation():
     """Update sidebars and footers."""
 
     pages = get_descendants(ROOT)
@@ -61,7 +67,7 @@ def up():
             file.write(nav)
 
 
-def add(name: str, at_name: str, relative_to: str = "after"):
+def add_page(name: str, at_name: str, relative_to: str = "after"):
     """Add a new page after the specified page."""
 
     at_page = get_page(at_name)
@@ -96,6 +102,10 @@ def add(name: str, at_name: str, relative_to: str = "after"):
     make_page(name, at_dir, position)
 
 
+# * -------------------------------------------------------------------------------- * #
+# * FILE OPERATIONS
+
+
 def get_page(name: str) -> Path:
     """Get a page given its name."""
 
@@ -103,10 +113,6 @@ def get_page(name: str) -> Path:
     page_names = [get_human_name(page.stem).lower() for page in pages]
     page_location = page_names.index(name.lower())
     return pages[page_location]
-
-
-# * -------------------------------------------------------------------------------- * #
-# * NAVIGATION
 
 
 def make_page(name: str, at_dir: Path, position: int):
