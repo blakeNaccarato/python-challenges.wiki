@@ -69,7 +69,10 @@ def update_navigation():
 
 
 def add_page(name: str, at_name: str, relative_to: str = "under"):
-    """Add a new page after the specified page."""
+    """Add a new page after or under the specified page."""
+
+    if relative_to != "under" or relative_to != "after":
+        raise ValueError("Third argument must be either 'under' or 'after'.")
 
     at_page = get_page(at_name)
 
@@ -78,7 +81,7 @@ def add_page(name: str, at_name: str, relative_to: str = "under"):
 
     if relative_to == "under":
         at_dir = at_page.parent
-        position = len(get_children(at_page)) + 1
+        position = len(get_children(at_page))
 
     elif relative_to == "after":
 
@@ -118,7 +121,7 @@ def get_page(name: str) -> Path:
 def make_page(name: str, at_dir: Path, position: int):
     """Make a new page in the wiki."""
 
-    page_dir = at_dir / get_dir_name(name, position + 1)
+    page_dir = at_dir / get_dir_name(name, position)
     page_dir.mkdir()
 
     new_page = page_dir / get_md_name(name)
