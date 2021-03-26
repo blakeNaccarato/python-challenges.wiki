@@ -1,1 +1,0 @@
-Up: [Tour of VSCode](https://github.com/blakeNaccarato/python-challenges/wiki/Tour-of-VSCode)&nbsp;&nbsp;&nbsp;&nbsp;Prev: [Getting started](https://github.com/blakeNaccarato/python-challenges/wiki/Getting-started)&nbsp;&nbsp;&nbsp;&nbsp;Next: [Oops](https://github.com/blakeNaccarato/python-challenges/wiki/Oops)
