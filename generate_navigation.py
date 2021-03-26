@@ -25,6 +25,7 @@ MD_HEAD = "# "
 MD_NEWLINE = "  \n"
 # Workaround. Markdown converts sequential whitespace (other than \n) to single spaces.
 MD_TAB = "&nbsp;" * 4
+
 # Width of the number to prepend to directories
 WIDTH = 2
 
