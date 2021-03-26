@@ -68,14 +68,13 @@ def update_navigation():
             file.write(nav)
 
 
-def add_page(name: str, at_name: str, relative_to: str = "after"):
+def add_page(name: str, at_name: str, relative_to: str = "under"):
     """Add a new page after the specified page."""
 
     at_page = get_page(at_name)
 
-    if at_page == ROOT_PAGE:
-        # Can't add a sibling to the root
-        relative_to = "under"
+    if at_page == ROOT_PAGE and relative_to == "after":
+        raise ValueError("Can't add sibling to root.")
 
     if relative_to == "under":
         at_dir = at_page.parent
